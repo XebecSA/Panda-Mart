@@ -1,28 +1,44 @@
-import React from "react";
-import products from "../data/products";
-import ProductCard from "../components/ProductCard";
+
+import React, { useEffect, useState } from "react";
+import api from "../api/api";
 import { Link } from "react-router-dom";
 
 export default function Home() {
-  const featured = products.slice(0, 4);
+  const [featured, setFeatured] = useState([]);
+  const BACKEND_ORIGIN = (import.meta.env.VITE_API_BASE || "http://localhost:5000").replace(/\/api$/, "");
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const res = await api.get("/products");
+        setFeatured(res.data.slice(0, 4));
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    load();
+  }, []);
+
+  function imageUrlFor(p) {
+    if (!p.image) return "/images/placeholder.png";
+    if (p.image.startsWith("/uploads")) return BACKEND_ORIGIN + p.image;
+    return p.image;
+  }
+
   return (
     <div>
-      <section className="bg-green-50 p-8 rounded mb-6">
-        <div className="container px-4">
-          <h1 className="text-3xl font-bold text-green-700">Welcome to Panda-Mart</h1>
-          <p className="mt-2 text-gray-700 max-w-2xl">Fast groceries, snacks, meat and customizable furniture — delivered near you.</p>
-          <div className="mt-4">
-            <Link to="/products" className="bg-green-600 text-white px-4 py-2 rounded">Shop Now</Link>
+      <h1 className="text-2xl font-bold mb-4">Welcome to Panda-Mart</h1>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {featured.map(p => (
+          <div key={p._id || p.id} className="border rounded p-2">
+            <Link to={`/product/${p._id || p.id}`}>
+              <img src={imageUrlFor(p)} alt={p.title} className="w-full h-40 object-cover mb-2" />
+              <div className="font-semibold">{p.title}</div>
+              <div className="text-sm">Rs. {p.price}</div>
+            </Link>
           </div>
-        </div>
-      </section>
-
-      <section>
-        <h2 className="text-xl font-semibold mb-4">Featured</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          {featured.map(p => <ProductCard key={p.id} product={p} />)}
-        </div>
-      </section>
+        ))}
+      </div>
     </div>
   );
 }

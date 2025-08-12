@@ -8,3 +8,17 @@ const api = axios.create({
 });
 
 export default api;
+
+
+// Attach Authorization header automatically if token in localStorage
+api.interceptors.request.use((config) => {
+  try {
+    const raw = localStorage.getItem('userInfo');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const token = parsed.token || parsed?.token;
+      if (token) config.headers.Authorization = `Bearer ${token}`;
+    }
+  } catch (e) {}
+  return config;
+});

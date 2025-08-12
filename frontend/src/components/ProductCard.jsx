@@ -5,10 +5,12 @@ import { useCart } from "../context/CartContext";
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
 
+  const imgSrc = product.image && (product.image.startsWith('http') || product.image.startsWith('data:')) ? product.image : (import.meta.env.VITE_API_BASE ? import.meta.env.VITE_API_BASE.replace('/api','') + product.image : product.image);
+
   return (
     <div className="bg-white rounded shadow p-4 flex flex-col">
       <Link to={`/product/${product.id}`} className="block mb-3">
-        <img src={product.image} alt={product.title} className="w-full h-40 object-cover rounded" />
+        <img src={imgSrc} alt={product.title} className="w-full h-40 object-cover rounded" />
       </Link>
       <div className="flex-1">
         <Link to={`/product/${product.id}`} className="text-sm font-semibold hover:underline">{product.title}</Link>
